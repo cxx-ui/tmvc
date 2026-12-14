@@ -134,13 +134,19 @@ public:
     }
 
 protected:
-    /// Calculates suggested text position for visual up/down movement
+    /// Calculates suggested text position for visual up/down movement, returns current
+    /// position if there is no visual line above or below cursor
     std::optional<position> suggested_up_down_pos(bool is_up) const {
         if (this->lineWrapMode() == QtTextEdit::NoWrap) {
             return std::nullopt;
         }
 
         auto cursor = this->textCursor();
+        auto moved_cursor = cursor;
+        if (!moved_cursor.movePosition(is_up ? QTextCursor::Up : QTextCursor::Down)) {
+            return impl::get_position_from_cursor(cursor);
+        }
+
         auto rect = this->cursorRect(cursor);
         auto line_h = QFontMetrics{this->font()}.lineSpacing();
 
